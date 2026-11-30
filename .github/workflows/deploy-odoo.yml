@@ -55,6 +55,9 @@ jobs:
           printf '[options]\nadmin_passwd = %s\ndb_host = postgres\ndb_port = 5432\ndb_user = odoo\ndb_password = %s\nproxy_mode = True\n' \
             "$ODOO_ADMIN_PASSWORD" "$POSTGRES_PASSWORD" > "$odoo_config_file"
 
+          kubectl --kubeconfig="$kubeconfig" --request-timeout=10s auth whoami
+          kubectl --kubeconfig="$kubeconfig" --request-timeout=10s auth can-i create secrets -n odoo
+
           kubectl --kubeconfig="$kubeconfig" -n odoo create secret generic odoo-runtime \
             --from-file=postgres-password="$postgres_password_file" \
             --from-file=odoo.conf="$odoo_config_file" \

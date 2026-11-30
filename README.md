@@ -96,6 +96,7 @@ GitHub-hosted runners must be able to reach the Kubernetes API at port 6443, and
 On the trusted machine that already has an administrator kubeconfig, choose an API hostname/IP reachable from the runner and present in the API server certificate. Extract the cluster CA, then build a fresh kubeconfig containing only the deployer token:
 
 ```sh
+set -euo pipefail
 umask 077
 tmpdir="$(mktemp -d)"
 trap 'rm -f "$tmpdir/cluster-ca.crt" "$tmpdir/kubeconfig"; rmdir "$tmpdir"' EXIT
