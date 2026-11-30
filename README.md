@@ -122,9 +122,15 @@ kubectl config set-context github-deployer \
   --namespace=odoo \
   --kubeconfig="$tmpdir/kubeconfig"
 kubectl config use-context github-deployer --kubeconfig="$tmpdir/kubeconfig"
+
+kubectl --kubeconfig="$tmpdir/kubeconfig" auth whoami
+kubectl --kubeconfig="$tmpdir/kubeconfig" auth can-i create secrets -n odoo
+kubectl --kubeconfig="$tmpdir/kubeconfig" config view --minify -o jsonpath='{.clusters[0].cluster.server}'; echo
+kubectl --kubeconfig="$tmpdir/kubeconfig" config view --raw --minify \
+  -o jsonpath='{.users[0].user.token}' | wc -c
 ```
 
-Before closing this terminal (the `EXIT` trap removes the temporary kubeconfig), upload it directly with GitHub CLI. Create the `production` environment in repository settings first, and authenticate `gh` if needed:
+These checks should show the `github-deployer` ServiceAccount, `yes`, a runner-reachable API URL, and a nonzero token length. Run them with the SSH tunnel open. Before closing this terminal (the `EXIT` trap removes the temporary kubeconfig), upload it directly with GitHub CLI. Create the `production` environment in repository settings first, and authenticate `gh` if needed:
 
 ```sh
 unset GH_TOKEN GITHUB_TOKEN
